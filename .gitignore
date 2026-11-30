@@ -57,3 +57,19 @@ Desktop.ini
 
 # Local agent/design inspection artifacts
 .taste-skill/
+
+# Unity-generated files in Lab 07, including nested Unity projects.
+# Keep Assets (including .meta files), Packages, and ProjectSettings trackable.
+/Lab07-UnityVR/**/[Ll]ibrary/
+/Lab07-UnityVR/**/[Tt]emp/
+/Lab07-UnityVR/**/[Oo]bj/
+/Lab07-UnityVR/**/[Ll]ogs/
+/Lab07-UnityVR/**/[Uu]ser[Ss]ettings/
+/Lab07-UnityVR/**/[Bb]uild/
+/Lab07-UnityVR/**/[Bb]uilds/
+/Lab07-UnityVR/**/[Mm]emoryCaptures/
+/Lab07-UnityVR/**/[Rr]ecordings/
+/Lab07-UnityVR/**/.vs/
+/Lab07-UnityVR/**/*.csproj
+/Lab07-UnityVR/**/*.sln
+/Lab07-UnityVR/**/*.slnx
