@@ -16,7 +16,7 @@ Use **Tools > AR Exhibit > Validate Starter Scene** for an Inspector wiring chec
 | Component | Version or setting |
 | --- | --- |
 | Unity Editor | 6000.3.26f1 |
-| AR Foundation and Google ARCore XR Plug-in | 6.2.1 each |
+| AR Foundation and Google ARCore XR Plug-in | 6.5.1 each |
 | XR Plug-in Management | 4.5.3 |
 | Input System and uGUI | 1.14.2 and 2.0.0 |
 | Rendering | Built-in Render Pipeline |
