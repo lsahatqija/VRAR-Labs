@@ -16,6 +16,6 @@ The check drives simulated input and exercises the workshop interactions in the 
 
 ## Validation performed
 
-Unity 6000.3.26f1 resolved and compiled the starter. The simulator smoke check passed for keyboard-driven head tracking, both controllers, floor teleportation, near grabs, socket attachment after release, and clamped switch travel. With the solution applied, the check also passed both independent hand prompts, chevron updates, single-occupancy enforcement, the seated battery hand lock, two-battery switch unlock, and the light latch after moving the handle back up.
+Unity 6000.3.26f1 resolved and compiled the starter. The simulator smoke check passed for keyboard-driven head tracking, both controllers, floor teleportation, near grabs, socket attachment after release, and clamped switch travel. With the solution applied, the check also passed both independent hand prompts, chevron updates, single-occupancy enforcement, the seated battery hand lock, two-battery switch unlock, and the light turning off when the switch returned to the top. The revised checker also verified ray grabs at 1.2 m, remote switch travel, and reloading the workshop from the reset button using both a ray grip and a direct poke.
 
 Batch Play Mode emitted a Unity Search indexing exception during startup and the simulated controllers reported unavailable haptic capabilities. The checks completed. The final student project compiled in a separate batch launch with the checker removed. Physical Quest Link tracking and haptics remain unverified.

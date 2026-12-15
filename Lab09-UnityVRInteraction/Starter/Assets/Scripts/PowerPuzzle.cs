@@ -11,16 +11,16 @@ namespace Workshop
         [SerializeField] private Light targetLight;
         [SerializeField, Range(0f, 1f)] private float downThreshold = 0.9f;
 
-        private bool lightLatched;
+        [SerializeField, Range(0f, 1f)] private float upThreshold = 0.05f;
 
         private void Update()
         {
             // TODO 4: Unlock the switch only after both receptors are occupied.
             // Hint: use the same HandGrabEnabled property as the chevrons.
 
-            // TODO 5: When the unlocked switch reaches the down threshold,
-            // latch the light on for the rest of the session.
-            // Hint: SwitchTravel.Value measures progress from top to bottom.
+            // TODO 5: Turn the light on at the unlocked switch's down threshold
+            // and off again at its up threshold. Keep its state between the stops.
+            // Hint: SwitchTravel.Value is 0 at the top and 1 at the bottom.
         }
     }
 }

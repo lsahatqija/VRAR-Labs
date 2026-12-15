@@ -19,7 +19,9 @@ namespace Workshop
         {
             base.OnGrab(grabInteractable);
             var hand = grabInteractable.firstInteractorSelecting;
-            grabOffset = Value - ProjectOntoRail(hand.GetAttachTransform(grabInteractable).position);
+            // Use the tracked interactor pose so far-grab attachment offsets
+            // cannot change the lever's starting point or return position.
+            grabOffset = Value - ProjectOntoRail(hand.transform.position);
         }
 
         public override void Process(XRGrabInteractable grabInteractable,
@@ -30,7 +32,7 @@ namespace Workshop
             if (hand == null)
                 return;
 
-            float travel = ProjectOntoRail(hand.GetAttachTransform(grabInteractable).position);
+            float travel = ProjectOntoRail(hand.transform.position);
             targetPose.position = Vector3.Lerp(upperStop.position, lowerStop.position, travel + grabOffset);
             targetPose.rotation = upperStop.rotation;
         }

@@ -159,9 +159,17 @@ public static class WorkshopChecks
                     "Installed chevron follows its battery and turns magenta");
             }
 
+            Vector3 distantBatteryPose = b.transform.position - Vector3.forward * 1.2f;
+            Send(right, rightDevice, distantBatteryPose, Quaternion.identity);
+            await Wait();
+            Send(right, rightDevice, distantBatteryPose, Quaternion.identity, true);
+            await Wait();
+            Require(right.IsSelecting(b), "Right ray grip selects battery B at 1.2 m");
+            Send(right, rightDevice, distantBatteryPose, Quaternion.identity);
+            await Wait();
             Send(right, rightDevice, b.transform.position, Quaternion.identity, true);
             await Wait();
-            Require(right.IsSelecting(b), "Right grip selects battery B");
+            Require(right.IsSelecting(b), "Right grip still selects battery B at close range");
             await Dock(right, rightDevice, b, receptorB);
 
             if (solution)
@@ -174,22 +182,54 @@ public static class WorkshopChecks
             }
 
             var upper = lever.transform.position;
-            Send(right, rightDevice, upper, Quaternion.identity);
+            Vector3 switchGrip = upper - Vector3.forward;
+            Send(right, rightDevice, switchGrip, Quaternion.identity);
             await Wait();
-            Send(right, rightDevice, upper, Quaternion.identity, true);
+            Send(right, rightDevice, switchGrip, Quaternion.identity, true);
             await Wait();
-            Require(right.IsSelecting(lever), "Unlocked switch takes a near grab");
-            Send(right, rightDevice, upper + new Vector3(.15f, -.40f, 0), Quaternion.identity, true);
+            Require(right.IsSelecting(lever), "Unlocked switch takes a ray grab from one meter away");
+            Send(right, rightDevice, switchGrip + new Vector3(.15f, -.40f, 0), Quaternion.identity, true);
             await Wait();
             Require(travel.Value > .99f && Mathf.Abs(lever.transform.position.x - upper.x) < .01f
                 && Mathf.Abs(lever.transform.position.y - (upper.y - .28f)) < .01f,
                 "Switch motion clamps to the 28 cm vertical rail");
             Require(light.enabled == solution, "Light responds only with the installed solution");
-            Send(right, rightDevice, upper, Quaternion.identity, true);
+            Send(right, rightDevice, switchGrip, Quaternion.identity, true);
             await Wait();
-            Require(travel.Value < .03f && light.enabled == solution, "Light stays latched after returning the handle");
-            Debug.Log("CHECK PASS: near grab, release-to-socket handoff, vertical switch travel"
-                + (solution ? ", independent prompts, chevron, occupancy, hand lock, unlock and light latch" : ", unfinished starter TODOs"));
+            Require(travel.Value < .03f && !light.enabled, "Light goes out when the handle returns to the top");
+
+            var reset = GameObject.Find("Reset Workshop");
+            Vector3 resetAim = reset.transform.position - Vector3.forward * 1.4f;
+            Send(right, rightDevice, resetAim, Quaternion.identity);
+            await Wait();
+            Send(right, rightDevice, resetAim, Quaternion.identity, true);
+            await Wait(900);
+            Require(!reset && !receptorA && !receptorB, "Reset button reloads the scene");
+            var resetSockets = UnityEngine.Object.FindObjectsByType<BatteryReceptor>(FindObjectsSortMode.None);
+            Require(resetSockets.Length == 2 && resetSockets.All(socket => !socket.hasSelection && !socket.IsOccupied),
+                "Reset empties both sockets");
+            Require(!GameObject.Find("Switch handle").GetComponent<HandGrabbable>().HandGrabEnabled
+                && !GameObject.Find("Target light").GetComponent<Light>().enabled, "Reset restores switch and light");
+            var newButton = GameObject.Find("Reset Workshop").GetComponent<XRSimpleInteractable>();
+            var newRig = UnityEngine.Object.FindFirstObjectByType<XROrigin>();
+            var newRight = newRig.GetComponentsInChildren<NearFarInteractor>(true)
+                .Single(hand => hand.handedness == InteractorHandedness.Right);
+            var newRightDevice = InputSystem.GetDevice<XRSimulatedController>(CommonUsages.RightHand);
+            var controller = newRight.GetComponentInParent<UnityEngine.InputSystem.XR.TrackedPoseDriver>().transform;
+            var poke = controller.GetComponentInChildren<XRPokeInteractor>();
+            Vector3 pokeOffset = controller.InverseTransformPoint(poke.GetAttachTransform(newButton).position);
+            Vector3 pokeCenter = newButton.transform.position - pokeOffset;
+            Send(newRight, newRightDevice, pokeCenter - Vector3.forward * .17f, Quaternion.identity);
+            await Wait();
+            Send(newRight, newRightDevice, pokeCenter - Vector3.forward * .06f, Quaternion.identity);
+            await Wait();
+            Send(newRight, newRightDevice, pokeCenter + Vector3.forward * .02f, Quaternion.identity);
+            await Wait(900);
+            Require(!newButton, "Poking the reset cap also reloads the scene");
+            Debug.Log("CHECK PASS: reset by controller poke");
+
+            Debug.Log("CHECK PASS: near and far grab, release-to-socket handoff, vertical switch travel and scene reset"
+                + (solution ? ", independent prompts, chevron, occupancy, hand lock, unlock and light on/off" : ", unfinished starter TODOs"));
             Finish(null);
         }
         catch (Exception error)
@@ -256,10 +296,3 @@ public static class WorkshopChecks
             EditorApplication.ExitPlaymode();
     }
 }
-
-
-
-
-
-
-
